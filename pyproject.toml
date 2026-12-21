@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uzum-size-validation"
+version = "1.0.0"
+description = "Read-only validation of seller size measurements"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dwh = ["trino==0.339.0"]
+
+[project.scripts]
+size-validation = "size_validation.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+size_validation = ["fields.json", "dashboard.html"]

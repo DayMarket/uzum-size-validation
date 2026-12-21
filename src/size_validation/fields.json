@@ -1,0 +1,462 @@
+[
+  {
+    "code": "filter_2140",
+    "name": "Обхват головы, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "filter_4418",
+    "name": "Размер носков",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_26",
+    "name": "Размер женских бюстгальтеров",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_10",
+    "name": "Мужской размер обуви US",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_6",
+    "name": "Женский размер обуви US",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_5",
+    "name": "Женский размер обуви UK",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_7",
+    "name": "Мужской размер обуви RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_8",
+    "name": "Мужской размер обуви EUR",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_9",
+    "name": "Мужской размер обуви UK",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_37",
+    "name": "Детский размер обуви EU",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_38",
+    "name": "Детский размер обуви US",
+    "kind": "size_label"
+  },
+  {
+    "code": "waist_girth",
+    "name": "Обхват талии",
+    "kind": "measurement"
+  },
+  {
+    "code": "defined_characteristic_42",
+    "name": "Размер колготок",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_4",
+    "name": "Женский размер обуви EUR",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_3",
+    "name": "Женский размер обуви RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_14",
+    "name": "Детский размер обуви RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_39",
+    "name": "Детский размер обуви UK",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_23",
+    "name": "Размер головных уборов",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_21",
+    "name": "Размер колец",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_27",
+    "name": "Размер носков",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_16",
+    "name": "Размер одежды RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_11",
+    "name": "Детский размер одежды RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_2",
+    "name": "Размер одежды",
+    "kind": "size_label"
+  },
+  {
+    "code": "jewelry_width",
+    "name": "Ширина изделия",
+    "kind": "measurement"
+  },
+  {
+    "code": "child_growth",
+    "name": "Рост",
+    "kind": "measurement"
+  },
+  {
+    "code": "defined_characteristic_45",
+    "name": "Обхват ладони, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "chest_circumference",
+    "name": "Обхват груди ",
+    "kind": "measurement"
+  },
+  {
+    "code": "hip_circumference",
+    "name": "Обхват бёдер",
+    "kind": "measurement"
+  },
+  {
+    "code": "sleeve_length_sm",
+    "name": "Длина рукава , см",
+    "kind": "measurement"
+  },
+  {
+    "code": "neckline_diameter",
+    "name": "Диаметр горловины , см",
+    "kind": "measurement"
+  },
+  {
+    "code": "garment_length",
+    "name": "Длина изделия, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "garment_width_at_waist",
+    "name": "Ширина изделия в поясе, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "outseam_length",
+    "name": "Длина по внешнему шву, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "inseam_length",
+    "name": "Длина по внутреннему шву, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "ring_diameter_mm",
+    "name": "Диаметр кольца, мм",
+    "kind": "measurement"
+  },
+  {
+    "code": "circumference_mm",
+    "name": "Окружность, мм",
+    "kind": "measurement"
+  },
+  {
+    "code": "palm_length",
+    "name": "Длина ладони",
+    "kind": "measurement"
+  },
+  {
+    "code": "underbust_circumference",
+    "name": "Обхват под грудью, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "insole_length",
+    "name": "Длина стельки, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "foot_length",
+    "name": "Длина стопы, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "hand_circumference",
+    "name": "Обхват кисти, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "chest_circumference_text",
+    "name": "Обхват груди, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "waist_girth_text",
+    "name": "Обхват талии, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "hip_circumference_text",
+    "name": "Обхват бёдер, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "head_circumference_text",
+    "name": "Обхват головы, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "palm_length_text",
+    "name": "Длина ладони, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "hand_circumference_text",
+    "name": "Обхват кисти, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "foot_length_text",
+    "name": "Длина стопы, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "underbust_circumference_text",
+    "name": "Обхват под грудью, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "child_growth_text",
+    "name": "Рост, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "belt_width_fashion",
+    "name": "Ширина ремня",
+    "kind": "measurement"
+  },
+  {
+    "code": "weight_kg_fashion",
+    "name": "Масса тела",
+    "kind": "measurement"
+  },
+  {
+    "code": "defined_characteristic_48",
+    "name": "Размер колготок и чулок",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_12",
+    "name": "Размер ремня",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_22",
+    "name": "Размер колец по длине, мм",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_20",
+    "name": "Размер женских джинс EUR",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_13",
+    "name": "Размер домашней обуви",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_24",
+    "name": "Размер мужских рубашек по вороту",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_28",
+    "name": "Размер мужских джинс US",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_29",
+    "name": "Размер женских джинс US",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_40",
+    "name": "Размер колготок по росту",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_41",
+    "name": "Размер детских колготок",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_43",
+    "name": "Обхват запястья, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "defined_characteristic_44",
+    "name": "Длина браслета, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "defined_characteristic_17",
+    "name": "Размер мужских джинс RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_30",
+    "name": "Двойные размеры",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_25",
+    "name": "Детский размер одежды по возрасту",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_15",
+    "name": "Детский размер одежды по росту",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_19",
+    "name": "Размер женских джинс RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_18",
+    "name": "Размер мужских джинс EUR",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_46",
+    "name": "Размер перчаток в дюймах",
+    "kind": "size_label"
+  },
+  {
+    "code": "defined_characteristic_47",
+    "name": "Международный размер перчаток",
+    "kind": "size_label"
+  },
+  {
+    "code": "belt_width",
+    "name": "Ширина ремня",
+    "kind": "measurement"
+  },
+  {
+    "code": "boot_shaft_circumference",
+    "name": "Обхват голенища",
+    "kind": "measurement"
+  },
+  {
+    "code": "filter_1235",
+    "name": "Длина украшения, см",
+    "kind": "measurement"
+  },
+  {
+    "code": "filter_13",
+    "name": "Размер мужских рубашек по вороту",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_148",
+    "name": "Размер женских бюстгальтеров",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_17",
+    "name": "Детский размер одежды по росту",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_2270",
+    "name": "Размер домашней обуви",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_2734",
+    "name": "Размер ремня",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_2737",
+    "name": "Размер головных уборов",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_29",
+    "name": "Детский размер одежды",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_31",
+    "name": "Детский размер одежды по возрасту",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_3116",
+    "name": "Размер колец по длине, мм",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_4000",
+    "name": "Размер перчаток",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_4980",
+    "name": "Размер RU",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_584",
+    "name": "Размер джинсов RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_719",
+    "name": "Размер кольца",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_925",
+    "name": "Размер",
+    "kind": "size_label"
+  },
+  {
+    "code": "filter_926",
+    "name": "Размер RUS",
+    "kind": "size_label"
+  },
+  {
+    "code": "jewelry_bracelet_length",
+    "name": "Длина браслета",
+    "kind": "measurement"
+  },
+  {
+    "code": "jewelry_length",
+    "name": "Длина украшения",
+    "kind": "measurement"
+  }
+]
