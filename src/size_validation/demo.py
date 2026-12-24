@@ -45,7 +45,8 @@ def create(d):
     save(d,'charts',[[107,json.dumps(dict(value=dict(ru='Эластичная ткань, единый размер')))]])
     save(d,'definitions',dict(data=list(definitions.values())))
     save(d,'enum',dict(data=[]))
-    save(d,'cat_flags',dict(data=[dict(ids=json.dumps([c]),adult=c==1,pants=False,ring=False) for c in (1,2)]))
+    save(d,'cat_flags',dict(data=[dict(id=1,leaf='Кеды',path='Обувь / Женская обувь'),
+                                  dict(id=2,leaf='Майки',path='Одежда / Женская одежда')]))
     save(d,'snapshots',dict(eav=dict(committed_at='Учебные данные')))
     save(d,'population',dict(data=[dict(cards=len(examples),in_stock_cards=6,run_out_cards=2,
         measure_cards=len(examples),measure_cells=n,measure_skus=sum(len(rows) for _,rows in axes))]))

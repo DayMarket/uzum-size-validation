@@ -49,7 +49,7 @@ const $=id=>document.getElementById(id);
 const {summary:s,cards,details,strings,rules,warning}=JSON.parse($('payload').textContent);
 const num=n=>n.toLocaleString('ru-RU');
 const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
-$('stamp').textContent=s.snapshot+' · Только чтение';
+$('stamp').textContent=s.ruleset+' · '+s.snapshot+' · Только чтение';
 $('note').textContent=warning;
 for(const [label,n] of [['Карточки в базе',s.population.total],['С замерами',s.with_measurements.total],['С сигналами',s.signals.total],['С рекомендациями',s.recommendation_cards.total],['Полей к изменению',s.recommendation_fields]]){
  const block=add($('metrics'),'article',label);add(block,'strong',num(n));
@@ -58,18 +58,18 @@ if(s.comparison){
  const c=s.comparison;
  $('delta').textContent='Новые карточки с сигналами — '+num(c.new.total)+' · Повторные — '+num(c.again.total)+' · Вышли из выборки — '+num(c.absent);
 }else $('change').hidden=true;
-for(const [code,name] of Object.entries(rules))$('rule').add(new Option(name+' ('+num(s.rules[code].total)+')',code));
+for(const [code,name] of Object.entries(rules))$('rule').add(new Option(code+' · '+name+' ('+num(s.rules[code].total)+')',code));
 const author={seller:'Продавец',other:'Другой автор',unconfirmed:'Не подтверждён'};
 function show(p){
  $('title').textContent='Карточка '+p;
  $('items').replaceChildren();
  for(const row of details[p]){
-  const [name,size,value,unit,condition,source,action,basis,to]=row.slice(1).map(i=>strings[i]);
+  const [name,size,value,unit,condition,source,action,basis,to,codes,hints]=row.slice(1).map(i=>strings[i]);
   const tr=add($('items'),'tr','');
   for(const text of [row[0],size||'—',name,value+' '+unit,condition,author[source]])add(tr,'td',text);
   const cell=add(tr,'td','');
   add(cell,'strong',action+(to?' → '+to+' '+unit:''));
-  add(cell,'div',basis);
+  add(cell,'div',basis);if(hints)add(cell,'div',hints);
  }
  $('card').showModal();
 }

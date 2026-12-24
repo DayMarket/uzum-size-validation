@@ -118,7 +118,7 @@ def signal(sem, bounds, adult):
         lower, upper = BROAD[sem]
         if lo < lower or hi > upper:
             return "F14"
-    if adult and sem in SHOE and hi < 15:
+    if adult and sem in SHOE and hi <= 15:
         return "P07"
     return ""
 
@@ -154,3 +154,46 @@ def spike_side(rule, x, y, evidence):
         else:
             return None
     return next(iter(votes)) if len(votes) == 1 else None
+
+CLOTHING_MIN = {'chest_circumference':50, 'hip_circumference':50,
+                'waist_girth':40, 'underbust_circumference':40}
+GLOVE_MAX = {'palm_length':35, 'hand_circumference':45,
+             'palm_circumference':45, 'wrist_circumference':45}
+PHYSICAL = {s:(low, 2*high) for s,(low,high) in BROAD.items()
+            if s not in {'neckline_diameter','belt_width','body_weight'}}
+
+
+def category_flags(row):
+    path = (row['path'] or '').lower()
+    leaf = (row['leaf'] or '').lower()
+    adult = not re.search('детск|девоч|мальчик|младен|новорожд|малыш', path)
+    footwear = 'обув' in path
+    return dict(
+        pants=bool(re.search('брюк|джинс|штан|комбинезон|шорт|леггинс|лосин',path)),
+        ring='кольца' in path and 'серьги' not in path,
+        footwear=footwear,
+        adult=adult and footwear and bool(re.search('женск|мужск',path)),
+        clothing=adult and row['id'] != 14210 and any(
+            part.strip() in {'женская одежда','мужская одежда'} for part in path.split('/')),
+        gloves='перчат' in leaf)
+
+
+def extreme(sem, v):
+    return sem in PHYSICAL and (v[1] < PHYSICAL[sem][0] or v[0] > PHYSICAL[sem][1])
+
+
+def specials(sem, v, flags):
+    if flags['clothing'] and sem in CLOTHING_MIN and v[1] < CLOTHING_MIN[sem]:
+        yield 'F15'
+    if flags['gloves'] and sem in GLOVE_MAX and v[0] > GLOVE_MAX[sem]:
+        yield 'F16'
+    if flags['adult'] and sem in SHOE and v[0] > 0 and v[1] <= 15:
+        yield 'P07'
+
+
+def shoe_pair(foot, insole, flags):
+    if flags['footwear'] and round(insole[0] - foot[1], 10) > 2:
+        return 'P08'
+    if flags['adult'] and max(foot[1],insole[1]) <= 15 and round(foot[0] - insole[1], 10) > 2:
+        return 'P09'
+    return ''

@@ -89,6 +89,14 @@ class Offline(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.command('offline')
 
+    def test_older_rules_need_new_capture(self):
+        folder = self.capture()
+        state = read(folder,'state')
+        state['ruleset'] = 'previous'
+        collect.save(folder,'state',state)
+        with self.assertRaisesRegex(ValueError,'capture'):
+            self.command('offline')
+
     def test_private_settings(self):
         with patch('builtins.input',side_effect=['localhost','analyst','http','8080','none']):
             self.command('setup')

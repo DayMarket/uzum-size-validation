@@ -9,7 +9,7 @@ from .decisions import recommendations, REASONS
 from .queries import FIELDS
 from .scan import read
 
-RULESET = 'single-measure-3-v1'
+RULESET = 'fashion-v13'
 STATUS = ('IN_STOCK','RUN_OUT')
 NAMES = {x['code']:x['name'].split(',')[0].strip() for x in FIELDS}
 NAMES['circumference_mm'] = 'Окружность кольца'
@@ -54,7 +54,10 @@ def report(out, directory, data, checks=None, previous=None, demo=False):
         by_status = Counter(products[p][1] for p in ids)
         return dict(total=len(ids), **{s:by_status[s] for s in STATUS})
 
-    fields = list(recommendations(directory,data,False,checks))
+    context = []
+    fields = list(recommendations(directory,data,False,checks,context))
+    export(out/'review_context.csv',context,
+           'product_id sku_id attribute_code size_labels current_value unit fingerprint'.split())
     groups = defaultdict(set)
     index = defaultdict(list)
     for row in fields:
@@ -63,11 +66,15 @@ def report(out, directory, data, checks=None, previous=None, demo=False):
         row['measurement'] = NAMES[row['attribute_code']]
         for code in row['rule_codes'].split('|'):
             groups[code].add(p)
-    if len(fields)!=len(data['why']) or len({(r['sku_id'],r['attribute_code']) for r in fields})!=len(fields):
+    keys = {(r['product_id'],r['sku_id'],r['attribute_code']) for r in fields}
+    extras = keys - data['why'].keys()
+    if (len(fields) != len(keys) or not data['why'].keys() <= keys
+            or any('M01' not in r['rule_codes'] for r in fields
+                   if (r['product_id'],r['sku_id'],r['attribute_code']) in extras)):
         raise ValueError('Потеря или дублирование поля')
     proposed = [r for r in fields if r['action']!='Оставить']
-    if any(r['source']!='seller' or r['loading_approved'] for r in proposed):
-        raise ValueError('Проверить происхождение предложенных изменений')
+    if any(r['action'] not in ('Исправить','Удалить') or r['loading_approved'] for r in proposed):
+        raise ValueError('Недопустимое действие в отчёте')
     cards = []
     for p, rows in index.items():
         rules = sorted({rule for r in rows for rule in r['rule_codes'].split('|')})
@@ -90,6 +97,7 @@ def report(out, directory, data, checks=None, previous=None, demo=False):
         rules={code:counts(groups[code]) for code in REASONS},
         fields=Counter(r['action'] for r in fields),sources=Counter(r['source'] for r in fields),
         recommendation_cards=counts({r['product_id'] for r in proposed}),
+        recommendation_sources=Counter(r['source'] for r in proposed),
         recommendation_skus=len({r['sku_id'] for r in proposed}),recommendation_fields=len(proposed),
         disputed_cards=counts({r['product_id'] for r in fields if r['action']=='Оставить'}),
         wrist_cards_with_scale=counts(data['wrist']))
@@ -108,7 +116,7 @@ def render(out,s,cards,index):
             ('Есть сигналы',s['signals']),('Предложены изменения',s['recommendation_cards']),
             ('Есть спорные поля',s['disputed_cards'])]
     rows += [(REASONS[r],s['rules'][r]) for r in REASONS]
-    lines = ['# Проверка размеров','',s['snapshot'],'','Данные карточек не менялись. Группы пересекаются.',
+    lines = ['# Проверка размеров · '+s['ruleset'],'',s['snapshot'],'','Данные карточек не менялись. Группы пересекаются.',
              '', '| Карточки | Всего | IN_STOCK | RUN_OUT |','|---|---:|---:|---:|']
     for label,item in rows:
         lines.append('| '+label+' | '+' | '.join(str(item[k]) for k in ('total',*STATUS))+' |')
@@ -126,7 +134,7 @@ def render(out,s,cards,index):
     for p,items in index.items():
         details[p] = [[r['sku_id']]+[dictionary.setdefault(r[k],len(dictionary)) for k in
             ('measurement','size_labels','current_value','unit','condition','source','action',
-             'decision_basis','recommended_value','rule_codes')] for r in items]
+             'decision_basis','recommended_value','rule_codes','hints')] for r in items]
     payload = dict(summary=s,cards=cards,details=details,strings=list(dictionary),rules=REASONS,warning=warning)
     template = Path(__file__).with_name('dashboard.html').read_text(encoding='utf-8')
     encoded = json.dumps(payload,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')

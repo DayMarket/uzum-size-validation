@@ -15,7 +15,7 @@ INPUTS = {
     'population.json', 'enum.json', 'cat_flags.json', 'measure_pack.json', 'sizes.json',
     'origins.json', 'charts.json',
 }
-REPORTS = {'summary.json', 'summary.md', 'report.html', 'cards.csv', 'fields.csv',
+REPORTS = {'review_context.csv','summary.json', 'summary.md', 'report.html', 'cards.csv', 'fields.csv',
            'disputed_cards.csv', 'disputed_fields.csv', 'recommendations_cards.csv',
            'recommendations_fields.csv'}
 CONFIG_KEYS = ('TRINO_HOST', 'TRINO_USER', 'TRINO_HTTP_SCHEME', 'TRINO_PORT',
@@ -73,8 +73,8 @@ def verify(source, capture=False, include_reports=False):
     if (state.get('status') != 'complete' or
             not (state.get('live') or mode in {'demo', 'live', 'capture'})):
         raise ValueError('Требуется завершённый исходный срез')
-    if state.get('ruleset', RULESET) != RULESET:
-        raise ValueError('Используйте версию правил, с которой собран срез')
+    if state.get('ruleset') != RULESET:
+        raise ValueError('Для v13 нужен новый срез. При доступе к Trino выполните sh run.sh capture')
     required = set()
     if capture or mode == 'capture':
         if mode != 'capture' or state.get('demo') or not state.get('offline_ready'):

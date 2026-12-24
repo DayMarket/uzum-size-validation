@@ -78,8 +78,12 @@ def build(D):
      count(distinct if(product_status='RUN_OUT',product_id,null)) run_out_cards,count(distinct if(is_in_stock,product_id,null)) stocked,count(distinct if(not is_in_stock,product_id,null)) no_stock,count(distinct sku_id) skus,count(*) cells,count(distinct attribute_code) codes,count(distinct if(attribute_code IN ({C(M)}),product_id,null)) measure_cards,count(distinct if(attribute_code NOT IN ({C(M)}),product_id,null)) size_cards,count(distinct if(attribute_code IN ({C(M)}),sku_id,null)) measure_skus,count_if(attribute_code IN ({C(M)})) measure_cells,count_if(n<>1) ambiguous FROM facts""")
     put('bindings',base(False).split('), sk AS')[0]+""") SELECT attribute_code,count(*) categories,count_if(variation) varying FROM links GROUP BY 1 ORDER BY 1""")
     put('axis_defs',f"""SELECT code,status,type FROM {t('attribute')} WHERE code IN ({C(axes)}) AND coalesce(_change_operation_type,'')<>'d'""")
-    put('categories',f"""SELECT c.id,lower(array_join(array_agg(json_extract_scalar(a.name,'$.ru') ORDER BY pos),' / ')) path FROM {t('category')} c CROSS JOIN UNNEST(c.mpath) WITH ORDINALITY AS p(id,pos) JOIN {t('category')} a ON p.id=a.id WHERE c.active AND c.status='ACTIVE' AND coalesce(c._change_operation_type,'')<>'d' AND coalesce(a._change_operation_type,'')<>'d' GROUP BY 1""")
-    put('cat_flags',"""WITH paths AS ("""+(D/'categories.sql').read_text()+"""), flags AS (SELECT id,regexp_like(path,'брюк|джинс|штан|комбинезон|шорт|леггинс|лосин') pants, (path LIKE '%кольца%' AND path NOT LIKE '%серьги%') ring, (path LIKE '%обув%' AND regexp_like(path,'женск|мужск') AND NOT regexp_like(path,'детск|мальчик|девоч')) adult FROM paths) SELECT pants,ring,adult,json_format(cast(array_agg(id) AS json)) ids,count(*) n FROM flags GROUP BY 1,2,3""")
+    put('cat_flags',f"""SELECT c.id,lower(arbitrary(json_extract_scalar(c.name,'$.ru'))) AS leaf,
+     lower(array_join(array_agg(json_extract_scalar(a.name,'$.ru') ORDER BY pos),' / ')) path
+     FROM {t('category')} c CROSS JOIN UNNEST(c.mpath) WITH ORDINALITY AS p(id,pos)
+     JOIN {t('category')} a ON p.id=a.id WHERE c.active AND c.status='ACTIVE'
+     AND coalesce(c._change_operation_type,'')<>'d' AND coalesce(a._change_operation_type,'')<>'d'
+     GROUP BY 1""")
     enumcodes=[a['code']for a in enabled_fields if a['code'] in M and json.loads(a['data_properties'])['dataType']=='enum']
     put('enum',f"""SELECT attribute_code,json_format(cast(map_agg(code,json_extract_scalar(value,'$.ru')) AS json)) labels,count(*) n FROM {t('enum')} WHERE attribute_code IN ({C(enumcodes) or 'NULL'}) AND coalesce(_change_operation_type,'')<>'d' GROUP BY 1""")
     if not (D/'axis_defs.json').exists():return

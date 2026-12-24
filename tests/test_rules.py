@@ -23,12 +23,12 @@ class Rules(unittest.TestCase):
     def test_table_matches_code(self):
         text = (Path(__file__).resolve().parents[1]/'README.md').read_text()
         rows = [[v.strip() for v in row.strip('|').split('|')] for row in text.splitlines()
-                if row.startswith('|') and row.count('|')==7][2:]
+                if row.startswith('|') and row.count('|')==8][2:]
         self.assertEqual(len(rows),len(CODES))
         self.assertEqual(set(CODES), set(rules.BROAD)|TARGET)
         number = lambda s:float(s.replace(',','.'))
         for name,sem,row in zip(NAMES,CODES,rows,strict=True):
-            label,low,high,unit,repeat,tol = row
+            label,low,high,unit,deletion,repeat,tol = row
             self.assertEqual(name,label)
             self.assertEqual(unit,'кг' if sem=='body_weight' else 'мм' if sem in scan.RING else 'см')
             factor = 10 if unit=='мм' else 1
@@ -40,6 +40,11 @@ class Rules(unittest.TestCase):
                 self.assertEqual(scan.signal(sem,(limits[0],limits[1]+.01),False),'F14')
             else:
                 self.assertEqual((low,high),('—','—'))
+            if sem in rules.PHYSICAL:
+                a,b = rules.PHYSICAL[sem]
+                self.assertEqual(deletion,f'< {a*factor:g} или > {b*factor:g}')
+            else:
+                self.assertEqual(deletion,'Только F09')
             self.assertEqual(repeat,'Да' if sem in TARGET else 'Нет')
             if sem in TARGET:
                 self.assertEqual(number(tol.split()[0])/factor,scan.tolerance(sem))
@@ -53,7 +58,7 @@ class Rules(unittest.TestCase):
             self.assertTrue(scan.conflict(code,(25+limit+.01,30),(24,25)))
         self.assertFalse(scan.conflict('P05',(1.8,1.8),(6,6)))
         self.assertTrue(scan.conflict('P05',(1.8,1.8),(6.2,6.2)))
-        self.assertFalse(scan.signal('foot_length',(14,15),True))
+        self.assertEqual(scan.signal('foot_length',(14,15),True),'P07')
         self.assertEqual(scan.signal('foot_length',(14,14),True),'P07')
         self.assertFalse(scan.signal('foot_length',(14,14),False))
 
@@ -62,13 +67,12 @@ class Rules(unittest.TestCase):
         allow = {ks[0] for ks in keys.values()}
         self.assertEqual(confirmed_repeats([keys],allow),allow)
         self.assertFalse(confirmed_repeats([keys],allow-{(1,38,FOOT)}))
-        self.assertEqual(decide({'R05'},'seller',True,False,False)[0],'Удалить')
+        self.assertEqual(decide({'R05'},'seller',True)[0],'Удалить')
         for author in ['other','unconfirmed']:
-            self.assertEqual(decide({'F09'},author,False,False,False)[0],'Оставить')
-        self.assertEqual(decide({'R05'},'seller',True,True,True)[0],'Оставить')
-        self.assertEqual(decide({'P01','R04'},'seller',False,False,False)[0],'Оставить')
-        self.assertEqual(decide({'F09'},'seller',False,False,False)[0],'Удалить')
-        self.assertEqual(decide({'F09'},'seller',False,False,False,'correct')[0],'Исправить')
+            self.assertEqual(decide({'F09'},author,False)[0],'Удалить')
+        self.assertEqual(decide({'P01','R04'},'seller',False)[0],'Оставить')
+        self.assertEqual(decide({'F09'},'seller',False)[0],'Удалить')
+        self.assertEqual(decide({'F09'},'seller',False,mode='correct')[0],'Исправить')
 
     def test_precision_and_direction(self):
         def parse(text, unit):
@@ -103,7 +107,7 @@ class Rules(unittest.TestCase):
             if name=='axis_defs':return [dict(code='defined_characteristic_3',type='sku',status='enabled')]
             if name=='population':
                 return [dict(cards=1,in_stock_cards=0,run_out_cards=1,measure_cells=3,measure_cards=1,measure_skus=3)]
-            if name=='cat_flags':return [dict(ids='[1]',pants=False,ring=False,adult=True)]
+            if name=='cat_flags':return [dict(id=1,path='Обувь / Мужская обувь',leaf='Кеды')]
             if name=='measure_pack':
                 pack=[[-1,FOOT,None,1,raw],[9,1,'RUN_OUT',False,[[s,[1]] for s in range(3)]]]
                 return [dict(bucket=0,packed=json.dumps(pack),total=2,records=2)]
@@ -134,7 +138,7 @@ class Rules(unittest.TestCase):
             collect.save(d,'charts',[[9,json.dumps({'value':{'ru':'Единый размер'}})]])
             with self.assertRaises(ValueError):
                 list(recommendations(d,data,False,d/'verified.csv'))
-            self.assertTrue(all(r['action']=='Оставить' for r in recommendations(d,data,False)))
+            self.assertTrue(all(r['action']=='Удалить' for r in recommendations(d,data,False)))
             self.assertTrue(all(r['possible_exception'] for r in recommendations(d,data,False)))
 
 
