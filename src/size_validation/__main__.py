@@ -54,6 +54,8 @@ def run(args):
         else:
             source = args.source.resolve()
             original = read(source,'state')
+            if original.get('ruleset')!=RULESET:
+                raise ValueError('Для v13 нужен новый срез. При доступе к Trino выполните sh run.sh live')
             if original['status']!='complete' or not (source/'measure_pack.json').exists():
                 raise ValueError('Укажите каталог завершённого исходного среза')
             if not original.get('live') and original.get('mode') not in ('demo','live'):

@@ -2,7 +2,9 @@
 from decimal import Decimal
 import json, math, re, itertools
 from collections import defaultdict, Counter
-from .repeat_rule import comparable_axis, repeated
+from .repeat_rule import comparable_axis, repeated, joint_repeats
+from .rules import category_flags, specials, shoe_pair
+from .outliers import outlier, MEASURES
 from .rules import PAIRS, FIELDS, RING, SHOE, signal, conflict, spike_side, canonical_size, interval, ROLE, SEM
 
 def read(directory, name):
@@ -80,7 +82,10 @@ def prepare(directory):
     load = lambda name: read(directory, name)
     defs = {r['code']: json.loads(r['data_properties']) for r in load('definitions')['data'] if r['status'] == 'enabled' and r['type']=='sku'}
     labels = {r['attribute_code']: json.loads(r['labels']) for r in load('enum')['data']}
-    cats = {c: (r['pants'], r['ring'], r['adult']) for r in load('cat_flags')['data'] for c in json.loads(r['ids'])}
+    categories = load('cat_flags')['data']
+    if any(not {'id','path','leaf'} <= row.keys() for row in categories):
+        raise ValueError('Для v13 нужны пути категорий. Выполните новый сбор с доступом к Trino.')
+    cats = {r['id']: category_flags(r) for r in categories}
     pop = load('population')['data'][0]
     data = load('measure_pack')
     books = {-p: (a, u, n, r) for p, a, u, n, r in data if p < 0}
@@ -100,6 +105,7 @@ def scan(directory, replacements=None):
     prods, books, cats, pop, defs, labels = prepare(directory)
     pair_hints = defaultdict(set)
     repeats = []
+    joint = []
     wrist = set()
     replacements = replacements or {}
     seen = set()
@@ -119,7 +125,8 @@ def scan(directory, replacements=None):
         why[k][rule].add(msg)
     parsed = {i: parse(a, u, json.loads(r), defs, labels) if n == 1 else None for i, (a, u, n, r) in books.items()}
     for p, (cat, st, stock, ss) in prods.items():
-        pants, ring, adult = cats[cat]
+        flags = cats[cat]
+        pants, ring, adult = flags['pants'], flags['ring'], flags['adult']
         groups = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(list))))
         for s, ids in ss:
             grp, axes = sizes.get(p, {}).get(s, (None, []))
@@ -147,10 +154,10 @@ def scan(directory, replacements=None):
                         raise ValueError('Проверьте границы исправления')
                 facts[key] = (sem, val, unit, v, rev, i, size_labels)
                 reason = signal(sem, v, adult)
-                if reason:
+                if reason and reason != 'P07':
                     flag(key, reason, ('обратный интервал, ' if rev else '') + bounds(*v))
-                if adult and sem in SHOE and (v[0] > 0) and (v[1] < 15):
-                    flag(key, 'P07', bounds(*v))
+                for code in specials(sem,v,flags):
+                    flag(key, code, bounds(*v))
                 if rev and (not reason):
                     other[a, 'reverse_ok'] += 1
                 if v[0] <= 0:
@@ -174,10 +181,28 @@ def scan(directory, replacements=None):
                 x, y = (facts[i][3], facts[j][3])
                 matters[i][rule] = j
                 matters[j][rule] = i
+                if rule == 'P01':
+                    code = shoe_pair(x,y,flags)
+                    if code:
+                        detail = f'Стопа {bounds(*x)} см, стелька {bounds(*y)} см'
+                        flag(j, code, detail)
+                        if code == 'P09':
+                            flag(i, code, detail)
                 if conflict(rule, x, y):
                     for k, partner in ((i, j), (j, i)):
                         flag(k, rule, partner[2] + '=' + facts[partner][1] + ' ' + facts[partner][2])
+        variants = defaultdict(dict)
         for (axis, family, grp), cells in groups.items():
+            for size, observations in cells.items():
+                for sem in observations.keys() & MEASURES:
+                    variants[axis,family,size,sem][grp] = tuple(observations[sem])
+        for (axis, family, grp), cells in groups.items():
+            for code, members in joint_repeats(cells):
+                joint.append((code,members))
+                for pairs in members.values():
+                    for pair in pairs:
+                        for k in pair:
+                            flag(k,code,axis)
             stable = {size: {sem: next(iter(items)) for sem, items in bysem.items() if len(items) == 1} for size, bysem in cells.items()}
             seq = defaultdict(list)
             for sz, measures in stable.items():
@@ -215,6 +240,17 @@ def scan(directory, replacements=None):
             for sem, series in seq.items():
                 series.sort()
                 tol = tolerance(sem)
+                if sem in MEASURES and len(series) >= 4 and all(
+                        len(obs[sem]) == 1 for obs in cells.values() if sem in obs):
+                    peers = {size:[v for other,vs in variants[axis,family,size,sem].items()
+                                   if other != grp for v in vs] for size,_ in series}
+                    result = outlier(sem,series,peers,tol)
+                    if result:
+                        block,center,count = result
+                        for size,v in block:
+                            for k in cells[size][sem][v]:
+                                flag(k,'R08',f'Медиана остальных размеров ({count}) — {bounds(*center)} см. '
+                                     f'Отклонение больше 50%. Сравнений с другими вариантами — {len(peers[size])}')
                 for (sz, x), (tz, y) in itertools.combinations(series, 2):
                     if sz[1] >= tz[0] or round(x[0] - y[1], 10) <= tol:
                         continue
@@ -234,4 +270,4 @@ def scan(directory, replacements=None):
         raise ValueError('Неожиданный статус карточки')
     if any((kind == 'format' for a, kind in other)):
         raise ValueError('Есть неоднозначные или нераспознанные поля ' + str(other))
-    return dict(products=prods, books=books, population=pop, facts=facts, why=why, other=other, hints=hints, matters=matters, pair_hints=pair_hints, repeats=repeats, wrist=wrist, cats=cats)
+    return dict(products=prods, books=books, population=pop, facts=facts, why=why, other=other, hints=hints, matters=matters, pair_hints=pair_hints, repeats=repeats, joint=joint, wrist=wrist, cats=cats)

@@ -48,3 +48,35 @@ def repeated(group):
             if value[0] > 0 and value[0] <= value[1]:
                 index.setdefault((sem, value), set()).add(size)
     return {key: valid for key, sizes in index.items() if (valid := eligible_sizes(sizes))}
+
+
+def joint_repeats(cells):
+    """Require the same SKU for both measurements at each eligible size."""
+    from itertools import combinations
+    from collections import defaultdict
+    girths = BODY | {'wrist_circumference'}
+    by_pair = defaultdict(lambda: defaultdict(list))
+    for size, fields in cells.items():
+        by_sku = defaultdict(list)
+        for sem, values in fields.items():
+            if len(values) != 1 or sem not in girths | SHOES:
+                continue
+            value, keys = next(iter(values.items()))
+            for key in keys:
+                by_sku[key[1]].append((sem, value, key))
+        for observations in by_sku.values():
+            for (a, x, i), (b, y, j) in combinations(sorted(observations),2):
+                if a == b or (a in SHOES) != (b in SHOES):
+                    continue
+                by_pair[a,x,b,y][size].append((i,j))
+    for (a,x,b,y), sizes in by_pair.items():
+        valid = eligible_sizes(sizes)
+        if valid:
+            yield 'R06' if a in SHOES else 'R07', {z:sizes[z] for z in valid}
+
+
+def joint_members(members, allowed):
+    remaining = {z:[pair for pair in pairs if all(k in allowed for k in pair)]
+                 for z,pairs in members.items()}
+    valid = eligible_sizes(z for z,pairs in remaining.items() if pairs)
+    return {key for z in valid for pair in remaining[z] for key in pair}

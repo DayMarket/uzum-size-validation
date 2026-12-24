@@ -156,8 +156,6 @@ def evidence(directory, keys):
         batch = [key for s in skus[start:start+65000] for key in by_sku[s]]
         rows = query(directory, f'origins_{start}', queries.origins(pins,batch))
         origins.extend(unpack('origins', rows))
-    if keys and not origins:
-        raise ValueError('Пустой журнал авторства при наличии сигналов')
     save(directory, 'origins', origins)
     rows = query(directory, 'charts', queries.charts(pins, keys)) if keys else []
     save(directory, 'charts', unpack('charts',rows))
